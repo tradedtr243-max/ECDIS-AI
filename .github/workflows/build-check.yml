@@ -1,0 +1,59 @@
+
+name: ECDIS-AI Build Check
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  inspect-and-build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Locate and extract project ZIP
+        shell: bash
+        run: |
+          set -e
+          ZIP_FILE=$(find . -maxdepth 3 -type f -name "ECDIS-AI-independent-fixed.zip" -print -quit)
+
+          if [ -z "$ZIP_FILE" ]; then
+            echo "ERROR: Project ZIP was not found."
+            exit 1
+          fi
+
+          mkdir -p extracted
+          unzip -q "$ZIP_FILE" -d extracted
+
+          PACKAGE_FILE=$(find extracted -type f -name "package.json" -not -path "*/node_modules/*" -print -quit)
+
+          if [ -z "$PACKAGE_FILE" ]; then
+            echo "ERROR: package.json was not found inside ZIP."
+            exit 1
+          fi
+
+          PROJECT_DIR=$(dirname "$PACKAGE_FILE")
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+
+          echo "Project directory: $PROJECT_DIR"
+          echo "Project files:"
+          ls -la "$PROJECT_DIR"
+
+      - name: Install dependencies
+        run: |
+          cd "$PROJECT_DIR"
+          npm install --no-audit --no-fund
+
+      - name: Build application
+        run: |
+          cd "$PROJECT_DIR"
+          npm run build
