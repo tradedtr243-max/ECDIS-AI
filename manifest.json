@@ -1,0 +1,13 @@
+{
+  "name": "ECDIS.AI — Intelligent Maritime Navigation & Decision Support",
+  "short_name": "ECDIS.AI",
+  "description": "Owner-controlled maritime navigation, ENC hydrographic chart visualization, route planning, CPA/TCPA radar, weather, and AI decision support platform.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#060D1A",
+  "theme_color": "#060D1A",
+  "orientation": "any",
+  "categories": ["navigation", "productivity", "utilities"],
+  "lang": "en-US",
+  "dir": "auto"
+}
